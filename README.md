@@ -8,6 +8,9 @@ Built with Electron and WebHID around the **community-verified wired USB protoco
 ![Electron](https://img.shields.io/badge/Electron-31-47848F?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-2f6f68?style=flat-square)
 ![Protocol](https://img.shields.io/badge/protocol-verified%20wired%20USB-2f6f68?style=flat-square)
+[![Build](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/actions/workflows/build.yml/badge.svg)](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/rezkun/Portronics-Hydra-10-RGB-Control?style=flat-square)](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/releases/latest)
+![Downloads](https://img.shields.io/github/downloads/rezkun/Portronics-Hydra-10-RGB-Control/total?style=flat-square)
 ![PRs](https://img.shields.io/badge/PRs-welcome-2f6f68?style=flat-square)
 
 ![Hydra 10 RGB Controller overview](docs/screenshots/overview-dark.png)
@@ -68,7 +71,14 @@ The wired protocol and key map are community-verified. The app is still improved
 
 ## Download
 
-Grab the latest portable executable from the **Releases** page of this repository. It runs without an installer and does not require administrator privileges.
+| Build | Link | Notes |
+| --- | --- | --- |
+| **Portable** | [Download latest portable EXE](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/releases/latest) | No installer, no administrator rights. |
+| **Installer** | [Download latest setup EXE](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/releases/latest) | Adds Start Menu and desktop shortcuts. |
+
+Both builds are unsigned, so Windows SmartScreen may show a warning. Choose **More info → Run anyway** only if you downloaded the file from this repository.
+
+See the [changelog](CHANGELOG.md) and [all releases](https://github.com/rezkun/Portronics-Hydra-10-RGB-Control/releases) for version history.
 
 If you are building from source, follow the quick start below.
 
