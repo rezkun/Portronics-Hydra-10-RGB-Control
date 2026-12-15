@@ -30,13 +30,13 @@ jobs:
       - name: Verify source and protocol tests
         run: npm run verify
 
-      - name: Build portable Windows executable
-        run: npm run dist:portable
+      - name: Build Windows executables
+        run: npm run dist
 
-      - name: Upload portable build
+      - name: Upload Windows builds
         uses: actions/upload-artifact@v4
         with:
-          name: hydra10-rgb-controller-portable
+          name: hydra10-rgb-controller-windows
           path: release/*.exe
           if-no-files-found: error
           retention-days: 14
