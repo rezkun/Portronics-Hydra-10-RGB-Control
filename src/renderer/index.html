@@ -1,0 +1,385 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none';" />
+  <title>Hydra 10 RGB Controller</title>
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div class="app" id="app">
+        <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="brand-copy">
+          <div class="brand-name">Hydra 10 RGB Controller</div>
+          <div class="brand-sub">Portronics Hydra 10 / 68-key wired controller</div>
+        </div>
+      </div>
+      <div class="titlebar-right">
+        <button class="btn btn-ghost btn-sm theme-toggle" id="btnThemeToggle" aria-pressed="false" title="Switch to dark mode">
+          <span class="theme-toggle-indicator" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Dark mode</span>
+        </button>
+        <div class="connection-pill" id="connectionPill" title="Device connection status">
+          <span class="dot" id="statusDot"></span>
+          <span class="conn-text" id="statusText">Disconnected</span>
+          <span class="conn-sub" id="statusSub">USB wired</span>
+        </div>
+        <button class="btn btn-primary" id="btnConnect">
+          <span id="btnConnectLabel">Connect Keyboard</span>
+        </button>
+        <div class="window-controls" aria-label="Window controls">
+          <button class="win-btn" id="btnWinMin" title="Minimize" aria-label="Minimize">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn" id="btnWinMax" title="Maximize" aria-label="Maximize">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="2.25" y="2.25" width="7.5" height="7.5" rx="1" stroke="currentColor" stroke-width="1.1"/></svg>
+          </button>
+          <button class="win-btn win-btn-close" id="btnWinClose" title="Close" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Left/Center: keyboard + preview -->
+      <section class="panel keyboard-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Virtual Keyboard</h2>
+            <p class="panel-sub">Click to select. Ctrl+Click multi-select. Drag to paint. Press keys to trigger interactive effects.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-ghost btn-sm" id="btnSelectAll" title="Select all keys">Select All</button>
+            <button class="btn btn-ghost btn-sm" id="btnSelectNone" title="Clear selection">Clear Selection</button>
+          </div>
+        </div>
+
+        <div class="keyboard-wrap" id="keyboardWrap">
+          <div class="keyboard-frame">
+            <div class="keyboard-topline">
+              <span class="kb-label">PORTRONICS <b>HYDRA 10</b></span>
+              <span class="kb-meta">68-KEY · MECHANICAL · RGB</span>
+            </div>
+            <div class="keyboard" id="keyboard" aria-label="Hydra 10 keyboard layout"></div>
+          </div>
+        </div>
+
+        <div class="keyboard-footer">
+          <div class="selection-info">
+            <span class="sel-count" id="selCount">0 keys selected</span>
+            <span class="sel-hint" id="selHint">Select keys, then use Per-Key tab to set colors / multi-colors / no-light.</span>
+          </div>
+          <div class="keyboard-footer-actions">
+            <button class="btn btn-ghost btn-sm" id="btnApplyToSelected">Apply Color</button>
+            <button class="btn btn-ghost btn-sm" id="btnNoLightSelected">No Light</button>
+            <button class="btn btn-ghost btn-sm" id="btnFillAll">Fill All</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: controls -->
+      <section class="panel controls-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="color">Color</button>
+          <button class="tab" data-tab="effects">Effects</button>
+          <button class="tab" data-tab="perkey">Per-Key</button>
+          <button class="tab" data-tab="custom">Custom</button>
+          <button class="tab" data-tab="profiles">Profiles</button>
+        </div>
+
+        <!-- COLOR TAB -->
+        <div class="tab-page active" id="tab-color">
+          <div class="control-group">
+            <label class="label">Primary Color</label>
+            <div class="color-picker-row">
+              <div class="color-swatch-wrap">
+                <input type="color" id="colorInput" class="color-input" value="#00e5ff" />
+                <div class="color-swatch-glow" id="colorGlow"></div>
+              </div>
+              <div class="color-fields">
+                <div class="field">
+                  <span class="field-label">HEX</span>
+                  <input type="text" id="hexInput" class="text-input" value="#00E5FF" maxlength="7" spellcheck="false" />
+                </div>
+                <div class="rgb-row">
+                  <div class="field"><span class="field-label">R</span><input type="number" id="rInput" class="text-input num" min="0" max="255" value="0"></div>
+                  <div class="field"><span class="field-label">G</span><input type="number" id="gInput" class="text-input num" min="0" max="255" value="229"></div>
+                  <div class="field"><span class="field-label">B</span><input type="number" id="bInput" class="text-input num" min="0" max="255" value="255"></div>
+                </div>
+              </div>
+            </div>
+            <div class="preset-colors" id="presetColors"></div>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Secondary Color (gradients / waves / reactive)</label>
+            <div class="secondary-row">
+              <input type="color" id="secondaryInput" class="color-input small" value="#ff2bd6" />
+              <input type="text" id="secondaryHex" class="text-input" value="#FF2BD6" maxlength="7" spellcheck="false" />
+              <button class="btn btn-ghost btn-sm" id="btnSwapColors" title="Swap primary/secondary">Swap</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row"><label class="label" for="brightness">Brightness</label><span class="label-value" id="brightnessVal">100%</span></div>
+            <input type="range" id="brightness" class="slider" min="0" max="100" value="100" />
+          </div>
+          <div class="control-group">
+            <div class="label-row"><label class="label" for="speed">Animation Speed</label><span class="label-value" id="speedVal">50%</span></div>
+            <input type="range" id="speed" class="slider" min="0" max="100" value="50" />
+          </div>
+          <div class="control-group">
+            <div class="label-row"><label class="label" for="density">Effect Intensity / Density</label><span class="label-value" id="densityVal">50%</span></div>
+            <input type="range" id="density" class="slider" min="0" max="100" value="50" />
+          </div>
+          <div class="control-group">
+            <label class="label">Direction</label>
+            <div class="direction-row" id="directionRow">
+              <button class="dir-btn active" data-dir="right">Right</button>
+              <button class="dir-btn" data-dir="left">Left</button>
+              <button class="dir-btn" data-dir="up">Up</button>
+              <button class="dir-btn" data-dir="down">Down</button>
+              <button class="dir-btn" data-dir="in">In</button>
+              <button class="dir-btn" data-dir="out">Out</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Quick Actions</label>
+            <div class="quick-actions">
+              <button class="btn btn-secondary" id="btnApplyColor">Apply Static</button>
+              <button class="btn btn-ghost" id="btnAllOff">Lights Off</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EFFECTS TAB -->
+        <div class="tab-page" id="tab-effects">
+          <div class="control-group">
+            <label class="label">Lighting Effects</label>
+            <p class="note subtle" style="margin:0 0 8px 0;">Many effects react to Speed, Brightness, Direction, Intensity, and Primary/Secondary colors.</p>
+            <div class="effects-grid" id="effectsGrid"></div>
+          </div>
+          <div class="control-group">
+            <p class="note">
+              <span class="note-icon" data-icon="info" data-icon-size="16"></span>
+              <span><b>Interactive:</b> Reactive, Ripple, Type Wave, Ambient+Reactive, Music Pulse. Press keys on your keyboard to trigger them.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- PER-KEY TAB -->
+        <div class="tab-page" id="tab-perkey">
+          <div class="control-group">
+            <label class="label">Per-Key over Effects</label>
+            <label class="toggle-row"><input type="checkbox" id="perKeyOverlayToggle" /> <span>Apply my per-key colors on top of any effect</span></label>
+            <p class="note subtle" style="margin:0;">When ON, keys you colored in Per-Key stay that color while other effects play on the rest. Keys set to <b>No Light</b> stay OFF across all effects.</p>
+          </div>
+          <div class="control-group">
+            <label class="label">Selected Key(s)</label>
+            <div class="perkey-target" id="perkeyTarget">No key selected. Click a key on the keyboard.</div>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Colors on this key (cycles in order)</label>
+            <div class="key-color-chips" id="keyColorChips">
+              <div class="empty-state small">No colors assigned (key is off).</div>
+            </div>
+            <p class="note subtle" style="margin:0;">Add multiple colors to make one key cycle through them. Use "No Light" to turn the key off.</p>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Per-Key Actions (applies to selected key/s)</label>
+            <div class="perkey-actions">
+              <button class="btn btn-secondary btn-sm" id="btnSetKeyColor">Set Single Color</button>
+              <button class="btn btn-ghost btn-sm" id="btnAddKeyColor">+ Add Color (Multi)</button>
+              <button class="btn btn-ghost btn-sm danger-hover" id="btnKeyNoLight">No Light</button>
+              <button class="btn btn-ghost btn-sm" id="btnClearKeyColors">Clear Key</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Quick Palette (click to add to selected key)</label>
+            <div class="preset-colors" id="perkeyPalette"></div>
+          </div>
+
+          <div class="control-group">
+            <label class="label">Bulk Per-Key</label>
+            <div class="perkey-actions">
+              <button class="btn btn-ghost btn-sm" id="btnFillAllPerKey">Fill All (Current)</button>
+              <button class="btn btn-ghost btn-sm" id="btnOnlySelectedLit">Only Selected Lit</button>
+              <button class="btn btn-ghost btn-sm danger-hover" id="btnAllKeysOff">All Keys Off</button>
+              <button class="btn btn-ghost btn-sm" id="btnRainbowAll">Rainbow All Keys</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="note">
+              <span class="note-icon" data-icon="keyboard" data-icon-size="16"></span>
+              <span><b>Tip:</b> Select multiple keys (Ctrl+Click/drag), then "Set Single Color" or "No Light". Add multiple colors to create a per-key cycle. Switch to <b>Per-Key</b> effect to see your custom map.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- CUSTOM TAB -->
+        <div class="tab-page" id="tab-custom">
+          <div class="control-group">
+            <label class="label">My Custom Effect</label>
+            <p class="note subtle" style="margin:0;">Build your own effect: choose colors, mode, direction, and how it plays. Then Save & Play.</p>
+          </div>
+          <div class="control-group">
+            <label class="label">Effect Colors (multiple)</label>
+            <div class="key-color-chips" id="customColorsList"></div>
+            <div class="perkey-actions" style="margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" id="btnAddCustomColor">+ Add Current Color</button>
+              <button class="btn btn-ghost btn-sm danger-hover" id="btnClearCustomColors">Clear Colors</button>
+            </div>
+            <div class="preset-colors" id="customPalette" style="margin-top:8px;"></div>
+          </div>
+          <div class="control-group">
+            <label class="label">Mode / How it plays</label>
+            <select id="customMode" class="text-input select-input">
+              <option value="gradient">Gradient (blend across keyboard)</option>
+              <option value="cycle">Cycle (whole keyboard cycles colors)</option>
+              <option value="wave">Wave (moving color wave)</option>
+              <option value="chase">Chase (chasing band)</option>
+              <option value="sparkle">Sparkle (sparkles using your colors)</option>
+              <option value="reactive">Reactive (press to light, uses your colors)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="label">Direction</label>
+            <select id="customDirection" class="text-input select-input">
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+              <option value="up">Up</option>
+              <option value="down">Down</option>
+              <option value="in">Inward</option>
+              <option value="out">Outward</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="label-row"><label class="label">Custom Speed</label><span class="label-value" id="customSpeedVal">50%</span></div>
+            <input type="range" id="customSpeed" class="slider" min="0" max="100" value="50" />
+          </div>
+          <div class="control-group">
+            <div class="label-row"><label class="label">Custom Brightness</label><span class="label-value" id="customBrightnessVal">100%</span></div>
+            <input type="range" id="customBrightness" class="slider" min="0" max="100" value="100" />
+          </div>
+          <div class="control-group">
+            <div class="label-row"><label class="label">Custom Intensity</label><span class="label-value" id="customDensityVal">50%</span></div>
+            <input type="range" id="customDensity" class="slider" min="0" max="100" value="50" />
+          </div>
+          <div class="control-group">
+            <label class="toggle-row"><input type="checkbox" id="customUseBg" /> <span>Use background color (when not lit)</span></label>
+            <div class="secondary-row" style="margin-top:8px;">
+              <input type="color" id="customBg" class="color-input small" value="#000000" />
+              <span class="muted" style="font-size:12px;">Background color</span>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="quick-actions">
+              <button class="btn btn-primary" id="btnSaveCustomEffect">Save Custom Effect</button>
+              <button class="btn btn-secondary" id="btnPlayCustomEffect">Play Custom</button>
+            </div>
+          </div>
+        </div>
+        <!-- PROFILES TAB -->
+        <div class="tab-page" id="tab-profiles">
+          <div class="control-group">
+            <label class="label">Save Profile</label>
+            <div class="profile-save-row">
+              <input type="text" id="profileName" class="text-input" placeholder="Profile name (e.g. My Setup)" maxlength="40" />
+              <button class="btn btn-primary btn-sm" id="btnSaveProfile">Save</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="label">Saved Profiles</label>
+            <div class="profiles-list" id="profilesList">
+              <div class="empty-state" id="profilesEmpty">No profiles saved yet.</div>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="label">Import / Export</label>
+            <div class="quick-actions">
+              <button class="btn btn-secondary" id="btnExportProfile">Export JSON</button>
+              <button class="btn btn-ghost" id="btnImportProfile">Import JSON</button>
+            </div>
+            <p class="note subtle">Profiles include effect, colors, brightness, speed, direction, intensity, and per-key map.</p>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+        <div class="safety-row">
+          <button class="btn btn-ghost btn-sm danger-hover" id="btnRestoreDefaults" title="Send all-off frame and reset to safe defaults">Restore Defaults</button>
+          <button class="btn btn-ghost btn-sm" id="btnDiagnostics">Diagnostics</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-item"><span class="muted">Device:</span> <span id="sbDevice">None</span></span>
+        <span class="status-sep" aria-hidden="true">/</span>
+        <span class="status-item"><span class="muted">Mode:</span> <span id="sbMode">USB Wired</span></span>
+        <span class="status-sep" aria-hidden="true">/</span>
+        <span class="status-item"><span class="muted">Effect:</span> <span id="sbEffect">Static</span></span>
+      </div>
+      <div class="status-right">
+        <span class="status-item muted" id="sbHint">WebHID ready. Connect your Hydra 10 via USB.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Diagnostics drawer -->
+  <div class="drawer" id="diagDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">Diagnostics</div>
+        <div class="drawer-sub">Device info, HID reports, and logs. No firmware writes.</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnCloseDiag">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="diag-grid">
+        <div class="diag-card">
+          <div class="diag-label">Connection</div>
+          <pre class="diag-pre" id="diagConnection">Not connected.</pre>
+        </div>
+        <div class="diag-card">
+          <div class="diag-label">Actions</div>
+          <div class="diag-actions">
+            <button class="btn btn-secondary btn-sm" id="btnTestPattern">Run Test Pattern</button>
+            <button class="btn btn-ghost btn-sm" id="btnRefreshDiag">Refresh</button>
+            <button class="btn btn-ghost btn-sm" id="btnCopyDiag">Copy Diagnostics</button>
+          </div>
+          <p class="note subtle" style="margin-top:10px;">Test pattern sends safe RGB frames (red/green/blue/white/off) using the verified protocol.</p>
+        </div>
+      </div>
+      <div class="diag-card">
+        <div class="diag-label">Log</div>
+        <pre class="diag-pre diag-log" id="diagLog"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="../shared/protocol.js"></script>
+  <script src="./scripts/icons.js"></script>
+  <script src="./scripts/engine.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,66 @@
+{
+  "name": "hydra10-rgb-controller",
+  "version": "1.0.0",
+  "description": "Open-source per-key RGB controller for the Portronics Hydra 10 (wired USB, SinoWealth 0x258A:0x010C).",
+  "main": "src/main/main.js",
+  "author": "Hydra 10 RGB Controller contributors",
+  "license": "MIT",
+  "keywords": [
+    "portronics",
+    "hydra-10",
+    "rgb",
+    "keyboard",
+    "webhid",
+    "electron",
+    "sinowealth",
+    "per-key-rgb",
+    "windows"
+  ],
+  "engines": {
+    "node": ">=18",
+    "npm": ">=9"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "test": "node --test",
+    "check": "node --check src/main/main.js && node --check src/main/preload.js && node --check src/shared/protocol.js && node --check src/renderer/scripts/engine.js && node --check src/renderer/scripts/app.js && node --check src/renderer/scripts/icons.js",
+    "verify": "npm run check && npm test",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis portable",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.portronics.hydra10.rgb",
+    "productName": "Hydra 10 RGB Controller",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-${arch}-Setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hydra 10 RGB Controller"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-${arch}-Portable.${ext}"
+    }
+  }
+}

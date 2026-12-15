@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a focused improvement for the app or developer experience.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what currently gets in the way?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the smallest useful version of the feature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety checklist
+      options:
+        - label: This request does not require unverified HID commands or packet formats.
+          required: true
+        - label: This request does not require firmware flashing, NVRAM/config writes or blind probing.
+          required: true
+        - label: If this involves wireless RGB, I understand it cannot be enabled without real-hardware verification.
+          required: true

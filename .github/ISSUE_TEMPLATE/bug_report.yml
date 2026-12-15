@@ -1,0 +1,104 @@
+name: Bug report
+description: Report a reproducible problem with the app or the wired RGB connection.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the Hydra 10 RGB Controller. Please do not include private information in logs or screenshots.
+
+        For security vulnerabilities, use the private reporting process in SECURITY.md instead.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in the repository releases or the portable file name.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      placeholder: "Windows 10 22H2 / Windows 11 24H2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Wired USB
+        - 2.4 GHz receiver
+        - Bluetooth
+        - Not connected / UI only
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Detected device
+      description: Copy the product name and VID/PID from the Diagnostics drawer.
+      placeholder: "Hydra 10 (258A:010C)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the problem and which feature was affected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect the keyboard over USB.
+        2. Open Effects.
+        3. Select Ripple.
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics log
+      description: Paste the relevant Diagnostics drawer output. Remove anything private.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I am using the wired Hydra 10 for RGB testing, not Bluetooth or wireless.
+          required: false
+        - label: This report does not contain a security vulnerability.
+          required: true
